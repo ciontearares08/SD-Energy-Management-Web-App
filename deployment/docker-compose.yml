@@ -1,0 +1,162 @@
+version: "3.9"
+
+services:
+  # ==========================
+  # USER SERVICE
+  # ==========================
+  user-service:
+    build: ../UserMicroservice
+    container_name: user-service
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_IP=user-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - DB_DBNAME=user-db
+    depends_on:
+      - user-db
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.user.rule: "PathPrefix(`/users`)"
+      traefik.http.services.user.loadbalancer.server.port: "8080"
+
+  user-db:
+    image: postgres:15
+    container_name: user-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=user-db
+    ports:
+      - "5433:5432"
+    volumes:
+      - user_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # ==========================
+  # DEVICE SERVICE
+  # ==========================
+  device-service:
+    build: ../DeviceMicroservice
+    container_name: device-service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_IP=device-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - DB_DBNAME=device-db   # <-- CORECT!!!
+    depends_on:
+      - device-db
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.device.rule: "PathPrefix(`/devices`)"
+      traefik.http.services.device.loadbalancer.server.port: "8081"
+
+  device-db:
+    image: postgres:15
+    container_name: device-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=device-db   
+    ports:
+      - "5434:5432"
+    volumes:
+      - device_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # ==========================
+  # AUTH SERVICE
+  # ==========================
+  auth-service:
+    build: ../AuthMicroservice
+    container_name: auth-service
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_IP=auth-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - DB_DBNAME=auth-db
+    depends_on:
+      - auth-db
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.auth.rule: "PathPrefix(`/auth`)"
+      traefik.http.services.auth.loadbalancer.server.port: "8082"
+
+  auth-db:
+    image: postgres:15
+    container_name: auth-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=auth-db
+    ports:
+      - "5435:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # ==========================
+  # FRONTEND
+  # ==========================
+  frontend:
+    build: ../frontendmicroservice/app
+    container_name: frontend
+    ports:
+      - "5173:80"
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.frontend.rule: "PathPrefix(`/`)"
+      traefik.http.services.frontend.loadbalancer.server.port: "80"
+    depends_on:
+      - user-service
+      - device-service
+      - auth-service
+
+  # ==========================
+  # TRAEFIK
+  # ==========================
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8083:8080"
+    networks:
+      - app-network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+# ==========================
+# NETWORKS & VOLUMES
+# ==========================
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  user_data:
+  device_data:
+  auth_data:
