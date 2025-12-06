@@ -1,9 +1,11 @@
+// src/main.tsx (sau ce fișier folosești pentru router)
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import ClientDevices from './components/ClientDevices';
+import DeviceConsumption from './components/DeviceConsumption'; // ✅ nou
 import Unauthorized from './components/Unauthorized';
 import AuthenticatedRouteGuard from './config/authenticatedRouteGuard';
 
@@ -23,6 +25,11 @@ root.render(
 
             <Route element={<AuthenticatedRouteGuard requiredRole="CLIENT" />}>
                 <Route path="/devices" element={<ClientDevices />} />
+                {/* ✅ noua rută pentru grafice */}
+                <Route
+                    path="/devices/:deviceId/consumption"
+                    element={<DeviceConsumption />}
+                />
             </Route>
 
             {/* Fallback */}

@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@types/react-datepicker": "^6.2.0",
+    "react": "^18.2.0",
+    "react-datepicker": "^8.10.0",
+    "react-dom": "^18.2.0",
+    "recharts": "^2.6.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0"
+  }
+}

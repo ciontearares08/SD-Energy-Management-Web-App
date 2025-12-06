@@ -51,7 +51,7 @@ services:
       - DB_PORT=5432
       - DB_USER=postgres
       - DB_PASSWORD=root
-      - DB_DBNAME=device-db   # <-- CORECT!!!
+      - DB_DBNAME=device-db
     depends_on:
       - device-db
     networks:
@@ -67,7 +67,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=root
-      - POSTGRES_DB=device-db   
+      - POSTGRES_DB=device-db
     ports:
       - "5434:5432"
     volumes:
@@ -113,6 +113,63 @@ services:
       - app-network
 
   # ==========================
+  # RABBITMQ (BROKER)
+  # ==========================
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # Management UI: http://localhost:15672
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    networks:
+      - app-network
+
+  # ==========================
+  # MONITORING SERVICE
+  # ==========================
+  monitoring-service:
+    build: ../MonitoringMicroservice
+    container_name: monitoring-service
+    ports:
+      - "8084:8084"
+    environment:
+      - DB_IP=monitoring-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=root
+      - DB_DBNAME=monitoring-db
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASSWORD=guest
+    depends_on:
+      - monitoring-db
+      - rabbitmq
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.monitoring.rule: "PathPrefix(`/monitoring`)"
+      traefik.http.services.monitoring.loadbalancer.server.port: "8084"
+
+  monitoring-db:
+    image: postgres:15
+    container_name: monitoring-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=monitoring-db
+    ports:
+      - "5436:5432"
+    volumes:
+      - monitoring_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # ==========================
   # FRONTEND
   # ==========================
   frontend:
@@ -130,6 +187,7 @@ services:
       - user-service
       - device-service
       - auth-service
+      - monitoring-service
 
   # ==========================
   # TRAEFIK
@@ -160,3 +218,4 @@ volumes:
   user_data:
   device_data:
   auth_data:
+  monitoring_data:

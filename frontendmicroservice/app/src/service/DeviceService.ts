@@ -5,7 +5,6 @@ const BASE_URL = "http://localhost:8081/devices";
 
 export const DeviceService = {
     async getAllDevices() {
-        // folosit DOAR de admin
         const response = await api.get(BASE_URL);
         return response.data;
     },
@@ -13,6 +12,11 @@ export const DeviceService = {
     async getDevicesForClient(clientId: string) {
         const response = await api.get(`${BASE_URL}/user/${clientId}`);
         return response.data;
+    },
+
+    async getDeviceById(id: string) {
+        const response = await api.get(`${BASE_URL}/${id}`);
+        return response.data as Device;
     },
 
     async addDevice(device: Omit<Device, "id">) {

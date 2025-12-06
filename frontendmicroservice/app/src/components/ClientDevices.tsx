@@ -1,3 +1,4 @@
+// src/components/ClientDevices.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ClientDeviceTable from "./ClientDeviceTable";
@@ -44,6 +45,18 @@ const ClientDevices = () => {
         fetchDevices();
     }, [clientId, navigate]);
 
+    // 👉 handler pentru butonul "View consumption"
+    const handleViewConsumption = (device: Device) => {
+        if (!device.id) return;
+
+        navigate(`/devices/${device.id}/consumption`, {
+            state: {
+                deviceName: device.name,
+                maxHourlyConsumption: device.maxHourlyConsumption
+            }
+        });
+    };
+
     return (
         <div className="app-container">
             <h1>My Devices</h1>
@@ -53,6 +66,7 @@ const ClientDevices = () => {
                 loading={loading}
                 isError={isError}
                 theme="light"
+                onViewConsumption={handleViewConsumption}
             />
         </div>
     );

@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
-import {JSX} from "react";
+import { ReactNode } from "react";
 
-const PrivateRoute = ({ children }: { children: JSX.Element }) => {
+const PrivateRoute = ({ children }: { children: ReactNode }) => {
     const location = useLocation();
     const userStr = localStorage.getItem("user");
     const user = userStr ? JSON.parse(userStr) : null;
@@ -10,7 +10,7 @@ const PrivateRoute = ({ children }: { children: JSX.Element }) => {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
-    return children;
+    return <>{children}</>;
 };
 
 export default PrivateRoute;

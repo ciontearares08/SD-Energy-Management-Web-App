@@ -207,3 +207,23 @@ button:focus-visible {
 .modal-buttons button:hover {
   background-color: var(--highlight-bg-color);
 }
+
+.consumption-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.consumption-table th,
+.consumption-table td {
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.6rem;
+}
+
+.over-limit-row {
+    background-color: rgba(255, 0, 0, 0.1);
+}
+
+.over-limit-cell {
+    color: red;
+    font-weight: bold;
+}
