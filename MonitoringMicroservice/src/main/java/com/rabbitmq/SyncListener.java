@@ -20,11 +20,10 @@ public class SyncListener {
     @Transactional
     public void onSyncEvent(SyncEvent event) {
         if (!"DEVICE_CREATED".equals(event.getEventType())) {
-            return; // ignorăm alte tipuri (ex. USER_CREATED, dacă le adaugi mai târziu)
+            return;
         }
 
         if (deviceShadowRepository.existsById(event.getDeviceId())) {
-            // deja există -> poți face update dacă vrei
             return;
         }
 

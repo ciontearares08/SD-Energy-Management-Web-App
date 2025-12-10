@@ -1,33 +1,29 @@
 package com.services;
 
-import com.dtos.CreateCredentialsRequest;
+import com.dtos.SyncEvent;
 import com.dtos.UserDetailsDTO;
 import com.dtos.builders.UserBuilder;
 import com.entities.User;
+import com.rabbitmq.SyncProducer;
 import com.handlers.exceptions.model.ResourceNotFoundException;
 import com.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
-
-    // POȚI PĂSTRA asta, e ok
+    private final SyncProducer syncProducer;
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, SyncProducer syncProducer) {
         this.userRepository = userRepository;
+        this.syncProducer = syncProducer;
     }
 
     public List<UserDetailsDTO> findUsers() {
@@ -62,15 +58,7 @@ public class UserService {
             );
         }
 
-        String idStr = (String) response.getBody().get("id");
-        UUID newId = UUID.fromString(idStr);
-
-        if (userRepository.existsById(newId)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "User already exists in user database (duplicate ID)"
-            );
-        }
+        UUID newId = UUID.fromString((String) response.getBody().get("id"));
 
         User user = new User();
         user.setId(newId);
@@ -79,14 +67,16 @@ public class UserService {
         user.setAge(dto.getAge());
         user.setAddress(dto.getAddress());
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+
+        SyncEvent event = new SyncEvent();
+        event.setEventType("USER_CREATED");
+        event.setUserId(saved.getId());
+        event.setUsername(saved.getName());
+        syncProducer.send(event);
+
+        return saved;
     }
-
-
-
-
-
-
 
     public UserDetailsDTO update(UUID id, UserDetailsDTO dto) {
         User user = userRepository.findById(id)
@@ -114,14 +104,22 @@ public class UserService {
         String name = (String) data.get("name");
         String role = (String) data.get("role");
 
-        User user = new User();
-        user.setId(id);  // 🔥 Folosește metoda adăugată
+        User user = new User();     // 👈 folosim constructorul gol
+        user.setId(id);
         user.setName(name);
         user.setRole(role);
         user.setAge(0);
         user.setAddress("-");
 
-        userRepository.save(user);
+        User saved = userRepository.save(user);
+
+        // 👉 trimitem event de sync
+        SyncEvent event = new SyncEvent();
+        event.setEventType("USER_CREATED");
+        event.setUserId(saved.getId());
+        event.setUsername(saved.getName());
+        syncProducer.send(event);
     }
+
 
 }

@@ -132,9 +132,9 @@ services:
   # ==========================
   monitoring-service:
     build: ../MonitoringMicroservice
-    container_name: monitoring-service
-    ports:
-      - "8084:8084"
+    #container_name: monitoring-service
+    #ports:
+     # - "8084:8084"
     environment:
       - DB_IP=monitoring-db
       - DB_PORT=5432

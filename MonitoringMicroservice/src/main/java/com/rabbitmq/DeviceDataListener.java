@@ -16,7 +16,12 @@ public class DeviceDataListener {
 
     @RabbitListener(queues = "${app.device.data.queue}")
     public void onMessage(MeasurementDTO dto) {
-        // aici deja ai DTO-ul deserializat automat de Jackson2JsonMessageConverter
+        System.out.println(
+                "RECV measurement for device " + dto.getDeviceId() +
+                        " at " + dto.getTimestamp() +
+                        " value=" + dto.getMeasurementValue() + " kWh"
+        );
+
         monitoringService.processMeasurement(dto);
     }
 }
