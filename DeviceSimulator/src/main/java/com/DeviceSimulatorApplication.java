@@ -8,7 +8,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.time.LocalDateTime;
-import java.util.Random;
 import java.util.UUID;
 
 @SpringBootApplication
@@ -25,6 +24,10 @@ public class DeviceSimulatorApplication implements CommandLineRunner {
     @Value("${sim.interval-ms}")
     private long intervalMs;
 
+    // Citim valoarea fixă din properties (default 1.0 dacă lipsește)
+    @Value("${sim.measurement-value:1.0}")
+    private double fixedMeasurementValue;
+
     public DeviceSimulatorApplication(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
@@ -35,20 +38,31 @@ public class DeviceSimulatorApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println("Starting device simulator for deviceId = " + deviceId);
-        Random random = new Random();
+        System.out.println("=========================================");
+        System.out.println("DEVICE SIMULATOR STARTED");
+        System.out.println("Device ID: " + deviceId);
+        System.out.println("Sending value: " + fixedMeasurementValue + " kWh");
+        System.out.println("Interval: " + intervalMs + " ms");
+        System.out.println("Target Queue: " + queueName);
+        System.out.println("=========================================");
 
         while (true) {
-            double value = 0.1 + random.nextDouble() * 0.9; // 0.1 - 1.0 kWh
+            // Creăm DTO-ul cu valoarea constantă
             MeasurementDTO dto = new MeasurementDTO(
                     deviceId,
                     LocalDateTime.now(),
-                    value
+                    fixedMeasurementValue
             );
 
-            rabbitTemplate.convertAndSend(queueName, dto);
-            System.out.println("Sent measurement: " + dto.getTimestamp() + " -> " + dto.getMeasurementValue() + " kWh");
+            try {
+                // Trimitem pe coadă
+                rabbitTemplate.convertAndSend(queueName, dto);
+                System.out.println("[>>] Sent measurement: " + dto.getTimestamp() + " -> Val: " + dto.getMeasurementValue());
+            } catch (Exception e) {
+                System.err.println("[!!] Error sending message: " + e.getMessage());
+            }
 
+            // Așteptăm intervalul definit
             Thread.sleep(intervalMs);
         }
     }

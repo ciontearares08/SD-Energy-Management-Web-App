@@ -119,8 +119,8 @@ services:
     image: rabbitmq:3-management
     container_name: rabbitmq
     ports:
-      - "5672:5672"      # AMQP
-      - "15672:15672"    # Management UI: http://localhost:15672
+      - "5672:5672"
+      - "15672:15672"
     environment:
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest
@@ -132,9 +132,9 @@ services:
   # ==========================
   monitoring-service:
     build: ../MonitoringMicroservice
-    #container_name: monitoring-service
-    #ports:
-     # - "8084:8084"
+    container_name: monitoring-service
+    ports:
+      - "8084:8084"
     environment:
       - DB_IP=monitoring-db
       - DB_PORT=5432
@@ -145,6 +145,11 @@ services:
       - RABBITMQ_PORT=5672
       - RABBITMQ_USER=guest
       - RABBITMQ_PASSWORD=guest
+      - SERVER_PORT=8084
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
     depends_on:
       - monitoring-db
       - rabbitmq
@@ -169,6 +174,48 @@ services:
     networks:
       - app-network
 
+  # ========================================================
+  # WEBSOCKET & CHAT SERVICE
+  # ========================================================
+  websocket-service:
+    build: ../WebSocketMicroservice
+    container_name: websocket-service
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://websocket-db:5432/websocket-db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
+      - GEMINI_API_KEY=AIzaSyAnkIL8c7jLBfHZ_PwRE08Y2sfQikDWKnc
+    depends_on:
+      - websocket-db
+      - rabbitmq
+    networks:
+      - app-network
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.websocket.rule: "PathPrefix(`/ws`)"
+      traefik.http.services.websocket.loadbalancer.server.port: "8089"
+
+  websocket-db:
+    image: postgres:15
+    container_name: websocket-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=websocket-db
+    ports:
+      - "5437:5432"
+    volumes:
+      - websocket_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
   # ==========================
   # FRONTEND
   # ==========================
@@ -188,9 +235,10 @@ services:
       - device-service
       - auth-service
       - monitoring-service
+      - websocket-service
 
   # ==========================
-  # TRAEFIK
+  # TRAEFIK (Reverse Proxy)
   # ==========================
   traefik:
     image: traefik:v3.1
@@ -219,3 +267,4 @@ volumes:
   device_data:
   auth_data:
   monitoring_data:
+  websocket_data:

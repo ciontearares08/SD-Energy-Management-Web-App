@@ -1,0 +1,134 @@
+/* Butonul plutitor */
+.chat-wrapper {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.chat-toggle-btn {
+    /* Folosim variabilele tale pentru butoane */
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+}
+
+.chat-toggle-btn:hover {
+    border-color: #4a90e2; /* Culoarea de hover din CSS-ul tău */
+}
+
+/* Fereastra de chat */
+.chat-window {
+    width: 320px;
+    height: 450px;
+    /* Folosim fundalul și textul din tema globală */
+    background-color: var(--primary-bg-color);
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-header {
+    background-color: var(--highlight-bg-color); /* Puțin mai diferit de body */
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.chat-header h4 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+.chat-header button {
+    background: transparent;
+    border: none;
+    color: var(--primary-text-color);
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.chat-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    /* Un fundal ușor diferit pentru zona de mesaje, sau la fel ca body */
+    background-color: var(--table-bg-color);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Mesajele */
+.chat-bubble {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: 15px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.my-msg {
+    align-self: flex-end;
+    /* Mesajele mele - păstrăm albastru sau folosim highlight */
+    background-color: #4a90e2;
+    color: white;
+    border-bottom-right-radius: 2px;
+}
+
+.other-msg {
+    align-self: flex-start;
+    /* Mesajele primite - folosim highlight-ul temei */
+    background-color: var(--highlight-bg-color);
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 2px;
+}
+
+/* Footer-ul (Input) */
+.chat-footer {
+    padding: 10px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--primary-bg-color);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chat-footer input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    /* Stiluri input din CSS-ul tău */
+    background-color: var(--highlight-bg-color);
+    color: var(--primary-text-color);
+    box-sizing: border-box;
+}
+
+.chat-footer button {
+    align-self: flex-end;
+    padding: 8px 15px;
+    border-radius: 4px;
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    border: 1px solid transparent;
+}
+
+.chat-footer button:hover {
+    border-color: #4a90e2;
+}
